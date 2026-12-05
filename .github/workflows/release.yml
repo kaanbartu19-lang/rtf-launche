@@ -77,7 +77,10 @@ jobs:
         shell: pwsh
         run: |
           $v = node -p "require('./package.json').version"
-          & "C:\Program Files (x86)\NSIS\makensis.exe" /V2 "/DVERSION=$v" "/DSRCDIR=$PWD\dist\win-unpacked" "/DOUTFILE=$PWD\dist\RTFLauncher-Setup-$v.exe" build\installer.nsi
+          $mk = "C:\Program Files (x86)\NSIS\makensis.exe"
+          if (-not (Test-Path $mk)) { choco install nsis -y --no-progress | Out-Null }
+          if (-not (Test-Path $mk)) { $mk = (Get-Command makensis).Source }
+          & $mk /V2 "/DVERSION=$v" "/DSRCDIR=$PWD\dist\win-unpacked" "/DOUTFILE=$PWD\dist\RTFLauncher-Setup-$v.exe" build\installer.nsi
       - uses: actions/upload-artifact@v4
         id: unsigned-setup
         with: { name: unsigned-setup, path: 'github-yukle/dist/RTFLauncher-Setup-*.exe' }
